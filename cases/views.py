@@ -1,5 +1,8 @@
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from .forms import CaseForm
 from .models import Case
 
 
@@ -22,4 +25,18 @@ def case_list(request):
 def case_review(request, case_id):
     """The review page for one case."""
     case = get_own_case(request, case_id)
-    return render(request, "case_review.html", {"case": case})
+    form = CaseForm(instance=case)
+    return render(request, "case_review.html", {"case": case, "form": form})
+
+
+@require_POST
+def case_save(request, case_id):
+    """Save the note and status from the form on the review page."""
+    case = get_own_case(request, case_id)
+    form = CaseForm(request.POST, instance=case)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Note and status saved.")
+    else:
+        messages.error(request, "Could not save. Please check the status.")
+    return redirect("case_review", case_id=case.id)

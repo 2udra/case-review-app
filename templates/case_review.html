@@ -24,6 +24,7 @@
       <dl>
         <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
         <dt>Age</dt><dd>{{ case.age }}</dd>
+        <dt>Status</dt><dd>{{ case.get_status_display }}</dd>
       </dl>
     </section>
 
@@ -45,6 +46,15 @@
       <button type="button" id="measure-button">Measure a distance</button>
       <p class="hint">Click two points on a bone. The distance is shown in millimetres.</p>
       <ul id="measurement-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Note and status</h2>
+      <form method="post" action="{% url 'case_save' case.id %}">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button class="button" type="submit">Save</button>
+      </form>
     </section>
   </aside>
 </div>

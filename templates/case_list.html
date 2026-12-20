@@ -11,6 +11,7 @@
         <th>Patient name</th>
         <th>Patient ID</th>
         <th>Age</th>
+        <th>Status</th>
         <th></th>
       </tr>
     </thead>
@@ -20,6 +21,7 @@
           <td>{{ case.patient_name }}</td>
           <td>{{ case.patient_id }}</td>
           <td>{{ case.age }}</td>
+          <td>{{ case.get_status_display }}</td>
           <td><a class="button" href="{% url 'case_review' case.id %}">Review</a></td>
         </tr>
       {% endfor %}

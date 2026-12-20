@@ -42,3 +42,20 @@ class CaseAccessTests(TestCase):
         response = self.client.get(reverse("case_review", args=[self.bob_case.id]))
         self.assertEqual(response.status_code, 404)
         self.assertNotContains(response, "Ben Example", status_code=404)
+
+    def test_note_and_status_are_saved(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_save", args=[self.alice_case.id])
+        self.client.post(url, {"status": "reviewed", "note": "Looks normal."})
+        self.alice_case.refresh_from_db()
+        self.assertEqual(self.alice_case.status, "reviewed")
+        self.assertEqual(self.alice_case.note, "Looks normal.")
+
+    def test_user_cannot_save_a_note_on_another_users_case(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_save", args=[self.bob_case.id])
+        response = self.client.post(url, {"status": "reviewed", "note": "Not mine."})
+        self.assertEqual(response.status_code, 404)
+        self.bob_case.refresh_from_db()
+        self.assertEqual(self.bob_case.status, "new")
+        self.assertEqual(self.bob_case.note, "")

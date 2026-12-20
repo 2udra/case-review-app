@@ -12,4 +12,5 @@ urlpatterns = [
     path("profile/", account_views.profile, name="profile"),
     path("", case_views.case_list, name="case_list"),
     path("cases/<int:case_id>/", case_views.case_review, name="case_review"),
+    path("cases/<int:case_id>/save/", case_views.case_save, name="case_save"),
 ]
