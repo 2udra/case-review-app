@@ -10,6 +10,7 @@
   <div>
     <section class="card">
       <div id="viewer" data-model-url="{% static 'models/hip/' %}"></div>
+      <p class="hint">Left-drag: rotate &middot; Scroll: zoom &middot; Right-drag: pan</p>
       <p class="hint">
         3D model: BodyParts3D, &copy; The Database Center for Life Science,
         licensed under CC Attribution 4.0 International.
@@ -24,6 +25,16 @@
         <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
         <dt>Age</dt><dd>{{ case.age }}</dd>
       </dl>
+    </section>
+
+    <section class="card">
+      <h2>View</h2>
+      <div class="buttons">
+        <button type="button" data-view="reset">Reset view</button>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="back">Back</button>
+      </div>
     </section>
   </aside>
 </div>
