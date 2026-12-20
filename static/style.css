@@ -104,7 +104,7 @@ button, .button, .link-button {
 }
 .button { background: var(--accent); border-color: var(--accent); color: white; }
 .logout { background: rgba(217, 45, 32, 0.1); border-color: rgba(217, 45, 32, 0.3); color: #b42318; }
-form .button { margin-top: 1rem; }
+form .button { width: 100%; margin-top: 1rem; }
 
 /* Short notes after an action, for example "Saved" */
 .message { padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--good); }
@@ -130,7 +130,7 @@ form .button { margin-top: 1rem; }
 #bone-list label { font-weight: 400; margin: 0; }
 input[type="range"] { width: 100%; margin: 0; }
 #opacity-value { float: right; letter-spacing: 0; }
-#measure-button, .review form .button { width: 100%; }
+#measure-button { width: 100%; }
 #measure-button.on { background: var(--accent); border-color: var(--accent); color: white; }
 /* Long lists scroll inside their panel, so each row of panels keeps one height. */
 #measurement-list { list-style: none; padding: 0; margin: 0.5rem 0 0; max-height: 11.5rem; overflow-y: auto; }
