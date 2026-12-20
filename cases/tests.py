@@ -101,7 +101,8 @@ class CaseAccessTests(TestCase):
     def test_bad_measurements_are_refused(self):
         self.client.force_login(self.alice)
         url = reverse("measurement_add", args=[self.alice_case.id])
-        for bad_data in ["not a list", [[1, 2, 3]], [[0, 0], [1, 1]], [["x", 0, 0], [1, 1, 1]]]:
+        same_point_twice = [[1, 1, 1], [1, 1, 1]]
+        for bad_data in ["not a list", [[1, 2, 3]], [[0, 0], [1, 1]], [["x", 0, 0], [1, 1, 1]], same_point_twice]:
             response = self.client.post(url, bad_data, content_type="application/json")
             self.assertEqual(response.status_code, 400)
         self.alice_case.refresh_from_db()

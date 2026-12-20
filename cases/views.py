@@ -87,7 +87,9 @@ def measurement_add(request, case_id):
         points = json.loads(request.body)
     except ValueError:
         return JsonResponse({"error": "The data was not valid JSON."}, status=400)
-    if not is_pair_of_points(points) or len(case.measurements) >= MAX_MEASUREMENTS:
+    too_many = len(case.measurements) >= MAX_MEASUREMENTS
+    # Two identical points would be a measurement of 0.0 mm, so that is refused as well.
+    if not is_pair_of_points(points) or points[0] == points[1] or too_many:
         return JsonResponse({"error": "The measurement was not valid."}, status=400)
 
     # The server chooses the number: the next one for this case. A number is never

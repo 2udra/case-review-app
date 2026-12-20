@@ -289,6 +289,8 @@ renderer.domElement.addEventListener("pointerup", (event) => {
   if (moved > 5) return;
   const point = pointOnBone(event);
   if (!point) return;
+  // A second click on the very same spot (a double-click) would measure 0.0 mm, so ignore it.
+  if (firstPoint && point.every((value, i) => value === firstPoint[i])) return;
 
   if (firstPoint) {
     addMeasurement([firstPoint, point]); // the second click finishes the measurement
