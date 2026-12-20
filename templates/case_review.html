@@ -6,6 +6,13 @@
 {% block content %}
 <p><a href="{% url 'case_list' %}">&larr; My cases</a></p>
 
+<header class="patient">
+  <h1>{{ case.patient_name }}</h1>
+  <span>Patient ID <strong>{{ case.patient_id }}</strong></span>
+  <span>Age <strong>{{ case.age }}</strong></span>
+  <span>Status <strong>{{ case.get_status_display }}</strong></span>
+</header>
+
 <div class="review">
   <div>
     <section class="card">
@@ -47,15 +54,6 @@
   </div>
 
   <aside>
-    <section class="card">
-      <h1>{{ case.patient_name }}</h1>
-      <dl>
-        <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
-        <dt>Age</dt><dd>{{ case.age }}</dd>
-        <dt>Status</dt><dd>{{ case.get_status_display }}</dd>
-      </dl>
-    </section>
-
     <section class="card">
       <h2>View</h2>
       <div class="buttons">
