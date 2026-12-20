@@ -6,7 +6,7 @@
 {% block content %}
 <p><a href="{% url 'case_list' %}">&larr; My cases</a></p>
 
-<header class="patient">
+<header class="card patient">
   <h1>{{ case.patient_name }}</h1>
   <span>Patient ID <strong>{{ case.patient_id }}</strong></span>
   <span>Age <strong>{{ case.age }}</strong></span>
