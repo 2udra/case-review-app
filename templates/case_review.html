@@ -9,7 +9,11 @@
 <div class="review">
   <div>
     <section class="card">
-      <div id="viewer" data-model-url="{% static 'models/hip/' %}"></div>
+      <div
+        id="viewer"
+        data-model-url="{% static 'models/hip/' %}"
+        data-save-url="{% url 'case_measurements' case.id %}"
+      ></div>
       <p class="hint">Left-drag: rotate &middot; Scroll: zoom &middot; Right-drag: pan</p>
       <p class="hint">
         3D model: BodyParts3D, &copy; The Database Center for Life Science,
@@ -70,6 +74,7 @@
       <button type="button" id="measure-button">Measure a distance</button>
       <p class="hint">Click two points on a bone. The distance is shown in millimetres.</p>
       <ul id="measurement-list"></ul>
+      <p class="hint" id="save-status"></p>
     </section>
 
     <section class="card">
@@ -82,6 +87,9 @@
     </section>
   </aside>
 </div>
+
+{# The measurements already saved for this case, handed to viewer.js as JSON. #}
+{{ case.measurements|json_script:"saved-measurements" }}
 
 {# Tell the browser where the three.js files are, then start the viewer. #}
 <script type="importmap">

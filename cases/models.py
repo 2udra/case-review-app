@@ -18,6 +18,8 @@ class Case(models.Model):
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     note = models.TextField(blank=True)
+    # A list of measurements. Each one is two 3D points: [[x, y, z], [x, y, z]].
+    measurements = models.JSONField(default=list, blank=True)
 
     def __str__(self):
         return f"{self.patient_id} {self.patient_name}"

@@ -67,3 +67,29 @@ class CaseAccessTests(TestCase):
         self.bob_case.refresh_from_db()
         self.assertEqual(self.bob_case.status, "new")
         self.assertEqual(self.bob_case.note, "")
+
+    def test_measurements_are_saved(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_measurements", args=[self.alice_case.id])
+        measurement = [[0, 0, 0], [30, 40, 0]]
+        response = self.client.post(url, [measurement], content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.alice_case.refresh_from_db()
+        self.assertEqual(self.alice_case.measurements, [measurement])
+
+    def test_bad_measurements_are_refused(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_measurements", args=[self.alice_case.id])
+        for bad_data in ["not a list", [[1, 2, 3]], [[[0, 0], [1, 1]]], [[["x", 0, 0], [1, 1, 1]]]]:
+            response = self.client.post(url, bad_data, content_type="application/json")
+            self.assertEqual(response.status_code, 400)
+        self.alice_case.refresh_from_db()
+        self.assertEqual(self.alice_case.measurements, [])
+
+    def test_user_cannot_save_measurements_on_another_users_case(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_measurements", args=[self.bob_case.id])
+        response = self.client.post(url, [[[0, 0, 0], [1, 1, 1]]], content_type="application/json")
+        self.assertEqual(response.status_code, 404)
+        self.bob_case.refresh_from_db()
+        self.assertEqual(self.bob_case.measurements, [])

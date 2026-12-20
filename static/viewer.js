@@ -118,7 +118,8 @@ document.getElementById("opacity").addEventListener("input", (event) => {
 
 // ---- 6. Measure a distance -------------------------------------------------
 // Each measurement is a pair of points: [[x, y, z], [x, y, z]], in millimetres.
-let measurements = [];
+// The list starts with the measurements already saved for this case.
+let measurements = JSON.parse(document.getElementById("saved-measurements").textContent);
 let measuring = false;
 let firstPoint = null; // the first click of a measurement that is not finished yet
 
@@ -159,10 +160,25 @@ function drawMeasurements() {
     deleteButton.addEventListener("click", () => {
       measurements.splice(index, 1);
       drawMeasurements();
+      saveMeasurements();
     });
     item.append(deleteButton);
     measurementList.append(item);
   });
+}
+
+// Send the whole list to the server, so it is still there after a refresh or a new login.
+const saveStatus = document.getElementById("save-status");
+async function saveMeasurements() {
+  const response = await fetch(container.dataset.saveUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
+    },
+    body: JSON.stringify(measurements),
+  });
+  saveStatus.textContent = response.ok ? "Measurements saved." : "Could not save the measurements.";
 }
 
 // Find the point on a visible bone under the mouse, or null if the click missed.
@@ -204,11 +220,14 @@ renderer.domElement.addEventListener("pointerup", (event) => {
   if (firstPoint) {
     measurements.push([firstPoint, point]);
     firstPoint = null;
+    saveMeasurements();
   } else {
     firstPoint = point;
   }
   drawMeasurements();
 });
+
+drawMeasurements(); // show the saved measurements when the page opens
 
 // ---- Draw the picture, again and again --------------------------------------
 renderer.setAnimationLoop(() => renderer.render(scene, camera));

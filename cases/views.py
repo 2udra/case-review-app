@@ -1,9 +1,14 @@
+import json
+
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import CaseForm
 from .models import Case, CaseChange
+
+MAX_MEASUREMENTS = 20
 
 
 def get_own_case(request, case_id):
@@ -52,3 +57,42 @@ def case_save(request, case_id):
     else:
         messages.error(request, "Could not save. Please check the status.")
     return redirect("case_review", case_id=case.id)
+
+
+def is_point(value):
+    """True for a list of three numbers, for example [12.5, -40, 810.2]."""
+    return (
+        isinstance(value, list)
+        and len(value) == 3
+        and all(isinstance(number, (int, float)) for number in value)
+    )
+
+
+def valid_measurements(data):
+    """True for a short list in which every measurement is a pair of points."""
+    return (
+        isinstance(data, list)
+        and len(data) <= MAX_MEASUREMENTS
+        and all(
+            isinstance(pair, list) and len(pair) == 2 and all(is_point(point) for point in pair)
+            for pair in data
+        )
+    )
+
+
+@require_POST
+def case_measurements(request, case_id):
+    """Save the measurements drawn on the 3D model. The page sends them as JSON."""
+    case = get_own_case(request, case_id)
+    try:
+        measurements = json.loads(request.body)
+    except ValueError:
+        return JsonResponse({"error": "The data was not valid JSON."}, status=400)
+    if not valid_measurements(measurements):
+        return JsonResponse({"error": "The measurements were not valid."}, status=400)
+
+    old_count, new_count = len(case.measurements), len(measurements)
+    case.measurements = measurements
+    case.save()
+    record_change(case, request.user, "measurements", f"{old_count} saved", f"{new_count} saved")
+    return JsonResponse({"saved": new_count})
