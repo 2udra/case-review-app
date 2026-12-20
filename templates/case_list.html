@@ -4,5 +4,26 @@
 
 {% block content %}
 <h1>My cases</h1>
-<p>No cases are assigned to you.</p>
+{% if cases %}
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Patient name</th>
+        <th>Patient ID</th>
+        <th>Age</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for case in cases %}
+        <tr>
+          <td>{{ case.patient_name }}</td>
+          <td>{{ case.patient_id }}</td>
+          <td>{{ case.age }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No cases are assigned to you.</p>
+{% endif %}
 {% endblock %}

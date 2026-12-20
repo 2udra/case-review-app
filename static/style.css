@@ -51,6 +51,12 @@ footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1
 }
 .narrow { max-width: 420px; margin: 2rem auto; }
 
+/* Tables */
+table { width: 100%; border-collapse: separate; border-spacing: 0; padding: 0; }
+th, td { text-align: left; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+
 /* Label and value pairs, for example on the profile page */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
 dt { color: var(--muted); }
