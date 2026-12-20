@@ -22,7 +22,15 @@ body {
 
 a { color: var(--accent); }
 h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-h2 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+/* Small section headings inside a card */
+h2 {
+  margin: 1.25rem 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 h2:first-child { margin-top: 0; }
 
 /* The bar at the top of every page */
@@ -96,13 +104,29 @@ form .button { margin-top: 1rem; }
 #viewer { height: 600px; border-radius: 6px; overflow: hidden; }
 #viewer canvas { display: block; }
 .hint { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }
-.buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.buttons button { padding: 0.35rem 0.6rem; font-size: 0.9rem; }
-#bone-list label { font-weight: 400; margin-top: 0.25rem; }
-input[type="range"] { width: 100%; }
-#opacity-value { font-weight: 400; color: var(--muted); }
 #viewer.measuring { cursor: crosshair; }
+
+/* The tools panel: sections separated by a thin line */
+.tools h2 { border-top: 1px solid var(--line); padding-top: 1rem; }
+.tools h2:first-child { border-top: none; padding-top: 0; }
+.buttons { display: flex; gap: 0.4rem; }
+.buttons button { flex: 1; padding: 0.35rem 0; font-size: 0.9rem; }
+#bone-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.5rem; }
+#bone-list label { font-weight: 400; margin: 0; }
+input[type="range"] { width: 100%; margin: 0; }
+#opacity-value { float: right; letter-spacing: 0; }
+#measure-button, aside form .button { width: 100%; }
+#measure-button.on { background: var(--accent); border-color: var(--accent); color: white; }
 #measurement-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
-#measurement-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.25rem 0; }
+#measurement-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.1rem 0.25rem 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
 #measurement-list li:hover { background: var(--page); }
+#measurement-list button { border: none; background: none; padding: 0.1rem 0.5rem; font-size: 1.1rem; color: var(--muted); }
+#measurement-list button:hover { color: #b42318; }
 @media (max-width: 900px) { .review { grid-template-columns: 1fr; } }
