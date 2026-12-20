@@ -1,15 +1,41 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ case.patient_name }} · Case Review{% endblock %}
 
 {% block content %}
 <p><a href="{% url 'case_list' %}">&larr; My cases</a></p>
 
-<section class="card">
-  <h1>{{ case.patient_name }}</h1>
-  <dl>
-    <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
-    <dt>Age</dt><dd>{{ case.age }}</dd>
-  </dl>
-</section>
+<div class="review">
+  <div>
+    <section class="card">
+      <div id="viewer" data-model-url="{% static 'models/hip/' %}"></div>
+      <p class="hint">
+        3D model: BodyParts3D, &copy; The Database Center for Life Science,
+        licensed under CC Attribution 4.0 International.
+      </p>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card">
+      <h1>{{ case.patient_name }}</h1>
+      <dl>
+        <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
+        <dt>Age</dt><dd>{{ case.age }}</dd>
+      </dl>
+    </section>
+  </aside>
+</div>
+
+{# Tell the browser where the three.js files are, then start the viewer. #}
+<script type="importmap">
+  {
+    "imports": {
+      "three": "{% static 'vendor/three/three.module.js' %}",
+      "three/addons/": "{% static 'vendor/three/addons/' %}"
+    }
+  }
+</script>
+<script type="module" src="{% static 'viewer.js' %}"></script>
 {% endblock %}

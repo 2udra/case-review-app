@@ -88,3 +88,10 @@ form .button { margin-top: 1rem; }
 /* Short notes after an action, for example "Saved" */
 .message { padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--good); }
 .message.error { background: var(--bad); }
+
+/* The review page: 3D view on the left, details and tools on the right */
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; align-items: start; }
+#viewer { height: 600px; border-radius: 6px; overflow: hidden; }
+#viewer canvas { display: block; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }
+@media (max-width: 900px) { .review { grid-template-columns: 1fr; } }

@@ -1,0 +1,74 @@
+// The 3D viewer on the case review page.
+// It uses three.js, which is saved in static/vendor/three, so no internet is needed.
+import * as THREE from "three";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+
+// ---- 1. The bones ----------------------------------------------------------
+// One entry per bone file in static/models/hip.
+const BONES = [
+  { name: "Right hip bone", file: "right_hip_bone.obj" },
+  { name: "Left hip bone", file: "left_hip_bone.obj" },
+  { name: "Sacrum", file: "sacrum.obj" },
+  { name: "Right femur", file: "right_femur.obj" },
+  { name: "Left femur", file: "left_femur.obj" },
+];
+
+const container = document.getElementById("viewer");
+
+// ---- 2. Scene, camera, renderer and lights ---------------------------------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x18222d);
+
+// In this model the numbers are millimetres and z points up.
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000);
+camera.up.set(0, 0, 1);
+scene.add(camera);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+container.append(renderer.domElement);
+
+// Soft light from all around, plus one light that travels with the camera,
+// so the side you are looking at is always lit.
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa5b1, 1.2));
+const headlight = new THREE.DirectionalLight(0xffffff, 2);
+headlight.position.set(200, 300, 0);
+camera.add(headlight);
+
+// Keep the picture the same size as its box on the page.
+function resize() {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ---- 3. Load the bones ------------------------------------------------------
+const loader = new OBJLoader();
+for (const bone of BONES) {
+  bone.material = new THREE.MeshStandardMaterial({ color: 0xe9dfc8, roughness: 0.8 });
+  bone.object = await loader.loadAsync(container.dataset.modelUrl + bone.file);
+  bone.object.traverse((child) => {
+    if (child.isMesh) child.material = bone.material;
+  });
+  scene.add(bone.object);
+}
+
+// The middle of the model and a good viewing distance, used to aim the camera.
+const box = new THREE.Box3();
+for (const bone of BONES) box.expandByObject(bone.object);
+const center = box.getCenter(new THREE.Vector3());
+const distance = box.getSize(new THREE.Vector3()).length() * 1.3;
+headlight.target.position.copy(center);
+scene.add(headlight.target);
+
+// ---- 4. Camera position -----------------------------------------------------
+// x is the patient's left, y is their back and z is up,
+// so a camera at -y looks at the patient from the front.
+const direction = new THREE.Vector3(0.5, -1, 0.3).normalize();
+camera.position.copy(center).addScaledVector(direction, distance);
+camera.lookAt(center);
+
+// ---- Draw the picture, again and again --------------------------------------
+renderer.setAnimationLoop(() => renderer.render(scene, camera));

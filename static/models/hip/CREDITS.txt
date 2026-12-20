@@ -1,0 +1,16 @@
+Hip model: five bone files from BodyParts3D, release 4.0.
+
+  BodyParts3D, (c) The Database Center for Life Science,
+  licensed under CC Attribution 4.0 International.
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Source archive: partof_BP3D_4.0_obj_99.zip from
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+The files are unchanged except for their names:
+
+  right_hip_bone.obj   was FJ3152.obj  (FMA16586, right hip bone)
+  left_hip_bone.obj    was FJ3288.obj  (FMA16587, left hip bone)
+  sacrum.obj           was FJ3393.obj  (FMA16202, sacrum)
+  right_femur.obj      was FJ3365.obj  (FMA24474, right femur)
+  left_femur.obj       was FJ3259.obj  (FMA24475, left femur)
