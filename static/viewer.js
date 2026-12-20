@@ -109,6 +109,7 @@ for (const bone of BONES) {
 
 document.getElementById("opacity").addEventListener("input", (event) => {
   const opacity = Number(event.target.value);
+  document.getElementById("opacity-value").textContent = `${Math.round(opacity * 100)}%`;
   for (const bone of BONES) {
     bone.material.opacity = opacity;
     // A see-through bone must not hide what is behind it.
