@@ -48,7 +48,11 @@ resize();
 // ---- 3. Load the bones ------------------------------------------------------
 const loader = new OBJLoader();
 for (const bone of BONES) {
-  bone.material = new THREE.MeshStandardMaterial({ color: 0xe9dfc8, roughness: 0.8 });
+  bone.material = new THREE.MeshStandardMaterial({
+    color: 0xe9dfc8,
+    roughness: 0.8,
+    transparent: true, // lets the opacity slider make the bone see-through
+  });
   bone.object = await loader.loadAsync(container.dataset.modelUrl + bone.file);
   bone.object.traverse((child) => {
     if (child.isMesh) child.material = bone.material;
@@ -88,6 +92,29 @@ for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => setView(button.dataset.view));
 }
 setView("reset");
+
+// ---- 5. Show or hide each bone, and the opacity slider --------------------
+const boneList = document.getElementById("bone-list");
+for (const bone of BONES) {
+  const tickBox = document.createElement("input");
+  tickBox.type = "checkbox";
+  tickBox.checked = true;
+  tickBox.addEventListener("change", () => {
+    bone.object.visible = tickBox.checked;
+  });
+  const label = document.createElement("label");
+  label.append(tickBox, " " + bone.name);
+  boneList.append(label);
+}
+
+document.getElementById("opacity").addEventListener("input", (event) => {
+  const opacity = Number(event.target.value);
+  for (const bone of BONES) {
+    bone.material.opacity = opacity;
+    // A see-through bone must not hide what is behind it.
+    bone.material.depthWrite = opacity === 1;
+  }
+});
 
 // ---- Draw the picture, again and again --------------------------------------
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
