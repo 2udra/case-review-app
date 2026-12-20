@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Case Review{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'case_list' %}">Case Review</a>
+    {% if user.is_authenticated %}
+      <nav>
+        <a href="{% url 'case_list' %}">My cases</a>
+      </nav>
+      <form class="logout" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <span>{{ user }}{% if user.role %} · {{ user.role }}{% endif %}</span>
+        <button type="submit">Log out</button>
+      </form>
+    {% endif %}
+  </header>
+
+  <main>
+    {% for message in messages %}
+      <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>Demo data only. All patients are made up.</footer>
+</body>
+</html>

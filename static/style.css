@@ -1,0 +1,79 @@
+/* One style file for the whole app. */
+
+:root {
+  --ink: #1f2933;
+  --muted: #52606d;
+  --line: #d9e2ec;
+  --page: #f5f7fa;
+  --accent: #0b5cad;
+  --good: #e3f5e9;
+  --bad: #fdecec;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+h2:first-child { margin-top: 0; }
+
+/* The bar at the top of every page */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.topbar nav { display: flex; gap: 1rem; flex: 1; }
+.logout { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); }
+
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem; }
+
+/* White boxes that hold content */
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.narrow { max-width: 420px; margin: 2rem auto; }
+
+/* Forms and buttons */
+label { display: block; font-weight: 600; margin-top: 0.75rem; }
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+button, .button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button { background: var(--accent); border-color: var(--accent); color: white; }
+form .button { margin-top: 1rem; }
+
+/* Short notes after an action, for example "Saved" */
+.message { padding: 0.6rem 0.9rem; border-radius: 6px; background: var(--good); }
+.message.error { background: var(--bad); }
