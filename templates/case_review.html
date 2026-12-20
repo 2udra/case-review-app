@@ -12,7 +12,7 @@
       <div
         id="viewer"
         data-model-url="{% static 'models/hip/' %}"
-        data-save-url="{% url 'case_measurements' case.id %}"
+        data-save-url="{% url 'measurement_add' case.id %}"
       ></div>
       <p class="hint">Left-drag: rotate &middot; Scroll: zoom &middot; Right-drag: pan</p>
       <p class="hint">
@@ -21,7 +21,7 @@
       </p>
     </section>
 
-    <section class="card">
+    <section class="card" id="history">
       <h2>History</h2>
       {% if changes %}
         <table>

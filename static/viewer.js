@@ -117,7 +117,8 @@ document.getElementById("opacity").addEventListener("input", (event) => {
 });
 
 // ---- 6. Measure a distance -------------------------------------------------
-// Each measurement is a pair of points: [[x, y, z], [x, y, z]], in millimetres.
+// Each measurement has a number and two points, in millimetres:
+// { number: 1, points: [[x, y, z], [x, y, z]] }. The server chooses the number.
 // The list starts with the measurements already saved for this case.
 let measurements = JSON.parse(document.getElementById("saved-measurements").textContent);
 let measuring = false;
@@ -139,6 +140,32 @@ function dot(point) {
   return mesh;
 }
 
+// The small number shown on each line. three.js cannot draw text, so the number
+// is painted on a small canvas and shown as a sprite, which always faces the camera.
+// The picture for each number is made once and then reused.
+const labelMaterials = new Map();
+function labelMaterial(number) {
+  if (!labelMaterials.has(number)) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const pen = canvas.getContext("2d");
+    pen.font = "bold 44px sans-serif";
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    // White with a dark outline, so the number reads on a bone and on the background.
+    pen.lineWidth = 8;
+    pen.strokeStyle = "#18222d";
+    pen.strokeText(number, 32, 35);
+    pen.fillStyle = "white";
+    pen.fillText(number, 32, 35);
+    const picture = new THREE.CanvasTexture(canvas);
+    picture.colorSpace = THREE.SRGBColorSpace;
+    // sizeAttenuation false: the label keeps the same size on screen at any zoom.
+    labelMaterials.set(number, new THREE.SpriteMaterial({ map: picture, depthTest: false, sizeAttenuation: false }));
+  }
+  return labelMaterials.get(number);
+}
+
 // Redraw everything from the measurements list: the 3D drawings and the list on the page.
 const measurementList = document.getElementById("measurement-list");
 function drawMeasurements() {
@@ -146,39 +173,66 @@ function drawMeasurements() {
   measurementList.replaceChildren();
   if (firstPoint) drawings.add(dot(firstPoint));
 
-  measurements.forEach(([a, b], index) => {
+  // The same number is shown on the line, in the list and in the history.
+  for (const { number, points: [a, b] } of measurements) {
     const start = new THREE.Vector3(...a);
     const end = new THREE.Vector3(...b);
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, end]), lineMaterial);
-    drawings.add(dot(a), dot(b), line);
+    const label = new THREE.Sprite(labelMaterial(number));
+    label.position.lerpVectors(start, end, 0.5); // exactly in the middle of the line
+    label.scale.set(0.03, 0.03, 1);
+    label.renderOrder = 1; // drawn after the line, so the line does not cross the number
+    drawings.add(dot(a), dot(b), line, label);
 
     const item = document.createElement("li");
-    item.textContent = `${start.distanceTo(end).toFixed(1)} mm `;
+    item.textContent = `${number}: ${start.distanceTo(end).toFixed(1)} mm `;
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
-    deleteButton.addEventListener("click", () => {
-      measurements.splice(index, 1);
-      drawMeasurements();
-      saveMeasurements();
-    });
+    deleteButton.addEventListener("click", () => deleteMeasurement(number));
     item.append(deleteButton);
     measurementList.append(item);
-  });
+  }
 }
 
-// Send the whole list to the server, so it is still there after a refresh or a new login.
+// Every change goes to the server straight away, so it is still there after a refresh.
+// The page only shows what the server accepted.
 const saveStatus = document.getElementById("save-status");
-async function saveMeasurements() {
-  const response = await fetch(container.dataset.saveUrl, {
+async function send(url, data) {
+  const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
     },
-    body: JSON.stringify(measurements),
+    body: JSON.stringify(data),
   });
   saveStatus.textContent = response.ok ? "Measurements saved." : "Could not save the measurements.";
+  if (!response.ok) return null;
+  refreshHistory();
+  return response.json();
+}
+
+async function addMeasurement(points) {
+  const answer = await send(container.dataset.saveUrl, points);
+  if (!answer) return;
+  measurements.push({ number: answer.number, points }); // the number the server chose
+  drawMeasurements();
+}
+
+async function deleteMeasurement(number) {
+  const answer = await send(`${container.dataset.saveUrl}${number}/delete/`, null);
+  if (!answer) return;
+  measurements = measurements.filter((measurement) => measurement.number !== number);
+  drawMeasurements();
+}
+
+// The History table is built by the server. After a save, fetch this page again
+// and swap in its fresh History section, so the new row shows without a reload.
+async function refreshHistory() {
+  const response = await fetch(location.href);
+  const freshPage = new DOMParser().parseFromString(await response.text(), "text/html");
+  document.getElementById("history").replaceWith(freshPage.getElementById("history"));
 }
 
 // Find the point on a visible bone under the mouse, or null if the click missed.
@@ -218,9 +272,8 @@ renderer.domElement.addEventListener("pointerup", (event) => {
   if (!point) return;
 
   if (firstPoint) {
-    measurements.push([firstPoint, point]);
+    addMeasurement([firstPoint, point]); // the second click finishes the measurement
     firstPoint = null;
-    saveMeasurements();
   } else {
     firstPoint = point;
   }

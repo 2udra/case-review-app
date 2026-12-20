@@ -18,8 +18,12 @@ class Case(models.Model):
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     note = models.TextField(blank=True)
-    # A list of measurements. Each one is two 3D points: [[x, y, z], [x, y, z]].
+    # A list of measurements. Each one has a number and two 3D points:
+    # {"number": 1, "points": [[x, y, z], [x, y, z]]}.
     measurements = models.JSONField(default=list, blank=True)
+    # How many measurements were ever made on this case. A new one gets the next
+    # number, so a number is never used twice, even after a delete.
+    measurements_made = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return f"{self.patient_id} {self.patient_name}"

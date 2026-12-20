@@ -1,7 +1,8 @@
 import json
+import math
 
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -68,31 +69,46 @@ def is_point(value):
     )
 
 
-def valid_measurements(data):
-    """True for a short list in which every measurement is a pair of points."""
-    return (
-        isinstance(data, list)
-        and len(data) <= MAX_MEASUREMENTS
-        and all(
-            isinstance(pair, list) and len(pair) == 2 and all(is_point(point) for point in pair)
-            for pair in data
-        )
-    )
+def is_pair_of_points(value):
+    """True for two points, for example [[0, 0, 0], [30, 40, 0]]."""
+    return isinstance(value, list) and len(value) == 2 and all(is_point(point) for point in value)
+
+
+def distance_text(points):
+    """The length of a measurement as text, for example '384.1 mm'."""
+    return f"{math.dist(*points):.1f} mm"
 
 
 @require_POST
-def case_measurements(request, case_id):
-    """Save the measurements drawn on the 3D model. The page sends them as JSON."""
+def measurement_add(request, case_id):
+    """Add one measurement to the case. The page sends its two points as JSON."""
     case = get_own_case(request, case_id)
     try:
-        measurements = json.loads(request.body)
+        points = json.loads(request.body)
     except ValueError:
         return JsonResponse({"error": "The data was not valid JSON."}, status=400)
-    if not valid_measurements(measurements):
-        return JsonResponse({"error": "The measurements were not valid."}, status=400)
+    if not is_pair_of_points(points) or len(case.measurements) >= MAX_MEASUREMENTS:
+        return JsonResponse({"error": "The measurement was not valid."}, status=400)
 
-    old_count, new_count = len(case.measurements), len(measurements)
-    case.measurements = measurements
+    # The server chooses the number: the next one for this case. A number is never
+    # used twice, so the history can still be followed after a delete.
+    case.measurements_made += 1
+    number = case.measurements_made
+    case.measurements.append({"number": number, "points": points})
     case.save()
-    record_change(case, request.user, "measurements", f"{old_count} saved", f"{new_count} saved")
-    return JsonResponse({"saved": new_count})
+    record_change(case, request.user, f"measurement {number}", "", distance_text(points))
+    return JsonResponse({"number": number})
+
+
+@require_POST
+def measurement_delete(request, case_id, number):
+    """Delete one measurement from the case, by its number."""
+    case = get_own_case(request, case_id)
+    for measurement in case.measurements:
+        if measurement["number"] == number:
+            case.measurements.remove(measurement)
+            case.save()
+            old_value = distance_text(measurement["points"])
+            record_change(case, request.user, f"measurement {number}", old_value, "deleted")
+            return JsonResponse({"deleted": number})
+    raise Http404("This case has no measurement with that number.")

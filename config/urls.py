@@ -13,9 +13,10 @@ urlpatterns = [
     path("", case_views.case_list, name="case_list"),
     path("cases/<int:case_id>/", case_views.case_review, name="case_review"),
     path("cases/<int:case_id>/save/", case_views.case_save, name="case_save"),
+    path("cases/<int:case_id>/measurements/", case_views.measurement_add, name="measurement_add"),
     path(
-        "cases/<int:case_id>/measurements/",
-        case_views.case_measurements,
-        name="case_measurements",
+        "cases/<int:case_id>/measurements/<int:number>/delete/",
+        case_views.measurement_delete,
+        name="measurement_delete",
     ),
 ]
