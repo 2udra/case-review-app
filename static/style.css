@@ -109,7 +109,8 @@ form .button { margin-top: 1rem; }
 .patient { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; margin-bottom: 1rem; color: var(--muted); }
 .patient h1 { margin: 0; color: var(--ink); }
 .patient strong { color: var(--ink); font-weight: 600; }
-.review { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; align-items: start; }
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; }
+.review .card { margin-bottom: 0; } /* the grid's gap does the spacing, so the gaps form a plus */
 #viewer { height: 600px; border-radius: 6px; overflow: hidden; }
 #viewer canvas { display: block; }
 .hint { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }
@@ -124,9 +125,12 @@ form .button { margin-top: 1rem; }
 #bone-list label { font-weight: 400; margin: 0; }
 input[type="range"] { width: 100%; margin: 0; }
 #opacity-value { float: right; letter-spacing: 0; }
-#measure-button, aside form .button { width: 100%; }
+#measure-button, .review form .button { width: 100%; }
 #measure-button.on { background: var(--accent); border-color: var(--accent); color: white; }
-#measurement-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+/* Long lists scroll inside their panel, so each row of panels keeps one height. */
+#measurement-list { list-style: none; padding: 0; margin: 0.5rem 0 0; max-height: 11.5rem; overflow-y: auto; }
+.scroll { max-height: 16.25rem; overflow-y: auto; }
+.scroll th { position: sticky; top: 0; background: white; }
 #measurement-list li {
   display: flex;
   justify-content: space-between;
