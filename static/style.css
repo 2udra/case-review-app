@@ -106,8 +106,8 @@ form .button { margin-top: 1rem; }
 .message.error { background: var(--bad); }
 
 /* The review page: the patient in one line, then the 3D view on the left and the tools on the right */
-.patient { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2.5rem; color: var(--muted); }
-.patient h1 { margin: 0; color: var(--ink); }
+.patient { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2.5rem; padding: 0.6rem 1.25rem; color: var(--muted); }
+.patient h1 { margin: 0; font-size: 1.2rem; color: var(--ink); }
 .patient strong { color: var(--ink); font-weight: 600; }
 .review { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; }
 .review .card { margin-bottom: 0; } /* the grid's gap does the spacing, so the gaps form a plus */
