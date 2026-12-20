@@ -11,14 +11,14 @@
 <body>
   {% if user.is_authenticated %}
     <header class="topbar">
+      <span class="who">{{ user }}{% if user.role %} · {{ user.role }}{% endif %}</span>
       <nav>
-        <a href="{% url 'case_list' %}">My cases</a>
-        <a href="{% url 'profile' %}">Profile</a>
+        <a class="link-button" href="{% url 'case_list' %}">My cases</a>
+        <a class="link-button" href="{% url 'profile' %}">Profile</a>
       </nav>
-      <form class="logout" method="post" action="{% url 'logout' %}">
+      <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <span>{{ user }}{% if user.role %} · {{ user.role }}{% endif %}</span>
-        <button type="submit">Log out</button>
+        <button class="logout" type="submit">Log out</button>
       </form>
     </header>
   {% endif %}
