@@ -116,5 +116,99 @@ document.getElementById("opacity").addEventListener("input", (event) => {
   }
 });
 
+// ---- 6. Measure a distance -------------------------------------------------
+// Each measurement is a pair of points: [[x, y, z], [x, y, z]], in millimetres.
+let measurements = [];
+let measuring = false;
+let firstPoint = null; // the first click of a measurement that is not finished yet
+
+// The red dots and lines. They are drawn last and ignore depth,
+// so they stay visible even when they are behind a bone.
+const drawings = new THREE.Group();
+drawings.renderOrder = 1;
+scene.add(drawings);
+const red = { color: 0xff3b30, depthTest: false, transparent: true };
+const dotShape = new THREE.SphereGeometry(3);
+const dotMaterial = new THREE.MeshBasicMaterial(red);
+const lineMaterial = new THREE.LineBasicMaterial(red);
+
+function dot(point) {
+  const mesh = new THREE.Mesh(dotShape, dotMaterial);
+  mesh.position.set(...point);
+  return mesh;
+}
+
+// Redraw everything from the measurements list: the 3D drawings and the list on the page.
+const measurementList = document.getElementById("measurement-list");
+function drawMeasurements() {
+  drawings.clear();
+  measurementList.replaceChildren();
+  if (firstPoint) drawings.add(dot(firstPoint));
+
+  measurements.forEach(([a, b], index) => {
+    const start = new THREE.Vector3(...a);
+    const end = new THREE.Vector3(...b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, end]), lineMaterial);
+    drawings.add(dot(a), dot(b), line);
+
+    const item = document.createElement("li");
+    item.textContent = `${start.distanceTo(end).toFixed(1)} mm `;
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => {
+      measurements.splice(index, 1);
+      drawMeasurements();
+    });
+    item.append(deleteButton);
+    measurementList.append(item);
+  });
+}
+
+// Find the point on a visible bone under the mouse, or null if the click missed.
+const raycaster = new THREE.Raycaster();
+function pointOnBone(event) {
+  const area = renderer.domElement.getBoundingClientRect();
+  const mouse = new THREE.Vector2(
+    ((event.clientX - area.left) / area.width) * 2 - 1,
+    -((event.clientY - area.top) / area.height) * 2 + 1,
+  );
+  raycaster.setFromCamera(mouse, camera);
+  const visibleBones = BONES.filter((bone) => bone.object.visible).map((bone) => bone.object);
+  const hits = raycaster.intersectObjects(visibleBones);
+  if (hits.length === 0) return null;
+  return hits[0].point.toArray().map((number) => Math.round(number * 10) / 10);
+}
+
+const measureButton = document.getElementById("measure-button");
+measureButton.addEventListener("click", () => {
+  measuring = !measuring;
+  firstPoint = null;
+  measureButton.textContent = measuring ? "Stop measuring" : "Measure a distance";
+  container.classList.toggle("measuring", measuring);
+  drawMeasurements();
+});
+
+// A click adds a point. A drag is the camera moving, so it is ignored.
+let pressedAt = null;
+renderer.domElement.addEventListener("pointerdown", (event) => {
+  pressedAt = [event.clientX, event.clientY];
+});
+renderer.domElement.addEventListener("pointerup", (event) => {
+  if (!measuring || !pressedAt) return;
+  const moved = Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]);
+  if (moved > 5) return;
+  const point = pointOnBone(event);
+  if (!point) return;
+
+  if (firstPoint) {
+    measurements.push([firstPoint, point]);
+    firstPoint = null;
+  } else {
+    firstPoint = point;
+  }
+  drawMeasurements();
+});
+
 // ---- Draw the picture, again and again --------------------------------------
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
