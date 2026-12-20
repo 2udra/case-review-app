@@ -11,4 +11,5 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", account_views.profile, name="profile"),
     path("", case_views.case_list, name="case_list"),
+    path("cases/<int:case_id>/", case_views.case_review, name="case_review"),
 ]

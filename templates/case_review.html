@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ case.patient_name }} · Case Review{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'case_list' %}">&larr; My cases</a></p>
+
+<section class="card">
+  <h1>{{ case.patient_name }}</h1>
+  <dl>
+    <dt>Patient ID</dt><dd>{{ case.patient_id }}</dd>
+    <dt>Age</dt><dd>{{ case.age }}</dd>
+  </dl>
+</section>
+{% endblock %}
