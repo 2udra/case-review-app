@@ -51,6 +51,11 @@ footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1
 }
 .narrow { max-width: 420px; margin: 2rem auto; }
 
+/* Label and value pairs, for example on the profile page */
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+
 /* Forms and buttons */
 label { display: block; font-weight: 600; margin-top: 0.75rem; }
 input[type="text"], input[type="password"], select, textarea {
