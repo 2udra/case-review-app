@@ -134,6 +134,10 @@ const red = { color: 0xff3b30, depthTest: false, transparent: true };
 const dotShape = new THREE.SphereGeometry(3);
 const dotMaterial = new THREE.MeshBasicMaterial(red);
 const lineMaterial = new THREE.LineBasicMaterial(red);
+// A second colour, for the measurement whose row in the list the mouse is over.
+const highlightColor = 0x00d5ff;
+const dotHighlight = new THREE.MeshBasicMaterial({ ...red, color: highlightColor });
+const lineHighlight = new THREE.LineBasicMaterial({ ...red, color: highlightColor });
 
 function dot(point) {
   const mesh = new THREE.Mesh(dotShape, dotMaterial);
@@ -183,10 +187,22 @@ function drawMeasurements() {
     label.position.lerpVectors(start, end, 0.5); // exactly in the middle of the line
     label.scale.set(0.03, 0.03, 1);
     label.renderOrder = 1; // drawn after the line, so the line does not cross the number
-    drawings.add(dot(a), dot(b), line, label);
+    const dots = [dot(a), dot(b)];
+    drawings.add(...dots, line, label);
 
     const item = document.createElement("li");
     item.textContent = `${number}: ${start.distanceTo(end).toFixed(1)} mm `;
+    // Pointing at a row in the list highlights its line in the 3D view.
+    const setHighlight = (on) => {
+      line.material = on ? lineHighlight : lineMaterial;
+      label.material.color.set(on ? highlightColor : 0xffffff);
+      for (const point of dots) {
+        point.material = on ? dotHighlight : dotMaterial;
+        point.scale.setScalar(on ? 2 : 1);
+      }
+    };
+    item.addEventListener("mouseenter", () => setHighlight(true));
+    item.addEventListener("mouseleave", () => setHighlight(false));
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
