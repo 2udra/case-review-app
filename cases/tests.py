@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Case
+from .models import Case, CaseChange
 
 User = get_user_model()
 
@@ -50,6 +50,14 @@ class CaseAccessTests(TestCase):
         self.alice_case.refresh_from_db()
         self.assertEqual(self.alice_case.status, "reviewed")
         self.assertEqual(self.alice_case.note, "Looks normal.")
+
+    def test_changes_are_recorded_in_the_history(self):
+        self.client.force_login(self.alice)
+        url = reverse("case_save", args=[self.alice_case.id])
+        self.client.post(url, {"status": "in_review", "note": ""})
+        change = CaseChange.objects.get()  # one row: the status changed, the note did not
+        self.assertEqual(change.user, self.alice)
+        self.assertEqual((change.field, change.old_value, change.new_value), ("status", "New", "In review"))
 
     def test_user_cannot_save_a_note_on_another_users_case(self):
         self.client.force_login(self.alice)

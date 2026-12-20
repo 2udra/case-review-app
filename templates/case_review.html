@@ -16,6 +16,30 @@
         licensed under CC Attribution 4.0 International.
       </p>
     </section>
+
+    <section class="card">
+      <h2>History</h2>
+      {% if changes %}
+        <table>
+          <thead>
+            <tr><th>When</th><th>Who</th><th>What</th><th>From</th><th>To</th></tr>
+          </thead>
+          <tbody>
+            {% for change in changes %}
+              <tr>
+                <td>{{ change.changed_at|date:"M j, Y, g:i A" }}</td>
+                <td>{{ change.user }}</td>
+                <td>{{ change.field|capfirst }}</td>
+                <td>{{ change.old_value|default:"(empty)"|truncatechars:60 }}</td>
+                <td>{{ change.new_value|default:"(empty)"|truncatechars:60 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="hint">No changes yet.</p>
+      {% endif %}
+    </section>
   </div>
 
   <aside>

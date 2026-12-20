@@ -21,3 +21,17 @@ class Case(models.Model):
 
     def __str__(self):
         return f"{self.patient_id} {self.patient_name}"
+
+
+class CaseChange(models.Model):
+    """One row of history: who changed what on a case, and when."""
+
+    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="changes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    field = models.CharField(max_length=20)
+    old_value = models.TextField(blank=True)
+    new_value = models.TextField(blank=True)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-changed_at"]
