@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "whitenoise.runserver_nostatic",  # WhiteNoise serves the static files in development mode too
     "django.contrib.staticfiles",
     "accounts",  # the user and the profile page
     "cases",  # the cases and the review page
@@ -76,3 +77,4 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 WHITENOISE_USE_FINDERS = True  # serve them straight from static/, with no extra build step
+WHITENOISE_MAX_AGE = 0  # the browser asks for a newer copy on every load, so an edit always shows

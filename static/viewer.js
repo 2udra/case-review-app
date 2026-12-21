@@ -205,7 +205,7 @@ function drawMeasurements() {
     item.addEventListener("mouseleave", () => setHighlight(false));
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
-    deleteButton.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-delete"></use></svg>';
+    deleteButton.innerHTML = '<svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-delete"></use></svg>';
     deleteButton.title = `Delete measurement ${number}`;
     deleteButton.addEventListener("click", () => deleteMeasurement(number));
     item.append(deleteButton);
