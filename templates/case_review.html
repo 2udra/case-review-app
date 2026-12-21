@@ -29,10 +29,10 @@
   <section class="card tools">
     <h2>View</h2>
     <div class="buttons">
-      <button type="button" data-view="reset">Reset</button>
-      <button type="button" data-view="front">Front</button>
-      <button type="button" data-view="side">Side</button>
-      <button type="button" data-view="back">Back</button>
+      <button type="button" data-view="reset">{% include "icon.html" with name="reset" %}Reset</button>
+      <button type="button" data-view="front">{% include "icon.html" with name="front" %}Front</button>
+      <button type="button" data-view="side">{% include "icon.html" with name="side" %}Side</button>
+      <button type="button" data-view="back">{% include "icon.html" with name="back" %}Back</button>
     </div>
 
     <h2>Bones</h2>
@@ -42,7 +42,7 @@
     <input id="opacity" type="range" min="0.15" max="1" step="0.05" value="1" aria-label="Opacity">
 
     <h2>Measure</h2>
-    <button type="button" id="measure-button">Measure a distance</button>
+    <button type="button" id="measure-button">{% include "icon.html" with name="measure" %}<span>Measure a distance</span></button>
     <p class="hint">Click two points on a bone.</p>
     <ul id="measurement-list"></ul>
     <p class="hint" id="save-status"></p>
@@ -79,7 +79,7 @@
     <form method="post" action="{% url 'case_save' case.id %}">
       {% csrf_token %}
       {{ form.as_div }}
-      <button class="button" type="submit">Save</button>
+      <button class="button" type="submit">{% include "icon.html" with name="save" %}Save</button>
     </form>
   </section>
 </div>

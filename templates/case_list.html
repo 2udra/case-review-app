@@ -22,7 +22,7 @@
           <td>{{ case.patient_id }}</td>
           <td>{{ case.age }}</td>
           <td>{{ case.get_status_display }}</td>
-          <td><a class="button" href="{% url 'case_review' case.id %}">Review</a></td>
+          <td><a class="button" href="{% url 'case_review' case.id %}">{% include "icon.html" with name="review" %}Review</a></td>
         </tr>
       {% endfor %}
     </tbody>

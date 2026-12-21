@@ -6,6 +6,6 @@
 <section class="card narrow">
   <h1>Not found</h1>
   <p>This page does not exist, or it is not one of your cases.</p>
-  <a class="button" href="{% url 'case_list' %}">Back to my cases</a>
+  <a class="button" href="{% url 'case_list' %}">{% include "icon.html" with name="left" %}Back to my cases</a>
 </section>
 {% endblock %}

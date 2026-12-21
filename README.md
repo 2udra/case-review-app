@@ -65,4 +65,5 @@ I use Claude Code as an AI coding assistant. I defined the spec (architectural d
 ## Credits
 
 - [three.js](https://threejs.org/) r187, MIT licence, in `static/vendor/three`.
+- Icons: based on [Feather](https://feathericons.com/), MIT licence; the three cube icons are drawn for this app. All are in `templates/icons.html`.
 - Hip model: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. Details are in `static/models/hip/CREDITS.txt`.
