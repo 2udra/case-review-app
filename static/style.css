@@ -67,6 +67,7 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; padding: 0; }
 th, td { text-align: left; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 tr:last-child td { border-bottom: none; }
+.cases th:last-child, .cases td:last-child { text-align: center; } /* the Review button sits under "Actions" */
 
 /* Label and value pairs, for example on the profile page */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.75rem 1rem; margin: 0; }
