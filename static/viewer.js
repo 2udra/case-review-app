@@ -263,7 +263,9 @@ function pointOnBone(event) {
   );
   raycaster.setFromCamera(mouse, camera);
   const visibleBones = BONES.filter((bone) => bone.object.visible).map((bone) => bone.object);
-  const hits = raycaster.intersectObjects(visibleBones);
+  // A click must not land on the part of a bone that the cut has hidden.
+  const hits = raycaster.intersectObjects(visibleBones)
+    .filter((hit) => !cutDirection.value || cutPlane.distanceToPoint(hit.point) >= 0);
   if (hits.length === 0) return null;
   return hits[0].point.toArray().map((number) => Math.round(number * 10) / 10);
 }
@@ -302,6 +304,33 @@ renderer.domElement.addEventListener("pointerup", (event) => {
 });
 
 drawMeasurements(); // show the saved measurements when the page opens
+
+// ---- 7. Cut through the bones ----------------------------------------------
+// A three.js clipping plane hides everything behind it. Only the bones are cut,
+// so measurements stay visible. The cut is only a view: it is not saved.
+// Each direction points at the side that is kept.
+const CUTS = { front: [0, 1, 0], side: [-1, 0, 0], top: [0, 0, -1] };
+const cutPlane = new THREE.Plane();
+const cutDirection = document.getElementById("cut-direction");
+const cutPosition = document.getElementById("cut-position");
+renderer.localClippingEnabled = true;
+
+function updateCut() {
+  const cut = CUTS[cutDirection.value]; // undefined for "No cut"
+  cutPosition.disabled = !cut;
+  if (cut) {
+    const point = box.min.clone().lerp(box.max, Number(cutPosition.value));
+    cutPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(...cut), point);
+  }
+  for (const bone of BONES) {
+    bone.material.clippingPlanes = cut ? [cutPlane] : null;
+    bone.material.side = cut ? THREE.DoubleSide : THREE.FrontSide; // show the inside of a cut bone
+    bone.material.needsUpdate = true;
+  }
+}
+cutDirection.addEventListener("change", updateCut);
+cutPosition.addEventListener("input", updateCut);
+updateCut();
 
 // ---- Draw the picture, again and again --------------------------------------
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
